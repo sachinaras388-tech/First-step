@@ -1,0 +1,20 @@
+{
+  "name": "firststep-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stateless OpenAI-backed API for FirstStep career tasks",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "mongodb": "^7.10.0",
+    "openai": "^5.12.2"
+  }
+}

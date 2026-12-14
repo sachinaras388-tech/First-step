@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasVeteranExperience(profileData) {
+      return profileData is map
+        && profileData.get('yearsExperience', 0) is number
+        && profileData.get('yearsExperience', 0) >= 2;
+    }
+
+    function isVeteran(uid) {
+      let userPath = /databases/$(database)/documents/users/$(uid);
+      let answersPath = /databases/$(database)/documents/users/$(uid)/profile/answers;
+      let profilePath = /databases/$(database)/documents/users/$(uid)/profile/profile;
+      return (exists(userPath)
+          && (hasVeteranExperience(get(userPath).data)
+            || hasVeteranExperience(get(userPath).data.get('profile', {}))))
+        || (exists(answersPath) && hasVeteranExperience(get(answersPath).data))
+        || (exists(profilePath) && hasVeteranExperience(get(profilePath).data));
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+
+      match /profile/{profileId} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && profileId == 'answers'
+          && request.resource.data.keys().hasOnly([
+            'interests',
+            'timePerDayMinutes',
+            'goal',
+            'onboardingComplete'
+          ])
+          && request.resource.data.interests is list
+          && request.resource.data.interests.size() > 0
+          && request.resource.data.interests.size() <= 6
+          && request.resource.data.timePerDayMinutes is int
+          && request.resource.data.timePerDayMinutes >= 30
+          && request.resource.data.timePerDayMinutes <= 240
+          && request.resource.data.goal in [
+            'Explore careers',
+            'Earn first income',
+            'Build portfolio'
+          ]
+          && request.resource.data.onboardingComplete == true;
+        allow delete: if false;
+      }
+    }
+
+    match /tasks/{taskId} {
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.id == taskId
+        && request.resource.data.postedBy == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.acceptedBy == null
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 10
+        && request.resource.data.budget is number
+        && request.resource.data.budget > 0
+        && request.resource.data.currency in ['INR', 'USD']
+        && request.resource.data.category is string
+        && request.resource.data.postedByName is string
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if signedIn() && (
+        (resource.data.status == 'open'
+          && resource.data.postedBy != request.auth.uid
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.acceptedBy == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'acceptedBy']))
+        ||
+        (resource.data.status == 'accepted'
+          && resource.data.acceptedBy == request.auth.uid
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.submittedAnswer is string
+          && request.resource.data.submittedAnswer.size() > 0
+          && request.resource.data.qualityCheckPassed is bool
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'submittedAnswer', 'qualityCheckPassed']))
+        ||
+        (resource.data.status == 'submitted'
+          && resource.data.acceptedBy == request.auth.uid
+          && request.resource.data.status == 'completed'
+          && request.resource.data.completedAt is timestamp
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'completedAt']))
+      );
+      allow delete: if false;
+    }
+
+    match /reviews/{postId} {
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.id == postId
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.contentText is string
+        && request.resource.data.contentText.size() <= 2000
+        && request.resource.data.reviewRequest is string
+        && request.resource.data.reviewRequest.size() >= 5
+        && request.resource.data.reviewRequest.size() <= 240
+        && request.resource.data.upvotes == 0
+        && request.resource.data.roastCount == 0
+        && request.resource.data.helpful == false
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if signedIn() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvotes'])
+          && request.resource.data.upvotes == resource.data.upvotes + 1
+          && resource.data.authorUid != request.auth.uid
+          && !exists(/databases/$(database)/documents/reviews/$(postId)/upvotes/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/reviews/$(postId)/upvotes/$(request.auth.uid)))
+        ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'roastCount',
+            'lastRoastId'
+          ])
+          && request.resource.data.roastCount == resource.data.roastCount + 1
+          && request.resource.data.lastRoastId is string
+          && existsAfter(/databases/$(database)/documents/reviews/$(postId)/roasts/$(request.resource.data.lastRoastId))
+          && getAfter(/databases/$(database)/documents/reviews/$(postId)/roastAuthors/$(request.resource.data.lastRoastId)).data.uid == request.auth.uid)
+        ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['helpful'])
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.roastCount > 0
+          && request.resource.data.helpful == true)
+      );
+      allow delete: if false;
+
+      match /upvotes/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow list, update, delete: if false;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && !exists(/databases/$(database)/documents/reviews/$(postId)/upvotes/$(uid))
+          && existsAfter(/databases/$(database)/documents/reviews/$(postId))
+          && getAfter(/databases/$(database)/documents/reviews/$(postId)).data.upvotes
+            == get(/databases/$(database)/documents/reviews/$(postId)).data.upvotes + 1;
+      }
+
+      match /roasts/{roastId} {
+        allow get, list: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['message', 'isVeteran', 'createdAt'])
+          && request.resource.data.message is string
+          && request.resource.data.message.size() >= 5
+          && request.resource.data.message.size() <= 280
+          && request.resource.data.isVeteran == isVeteran(request.auth.uid)
+          && request.resource.data.createdAt is timestamp
+          && getAfter(/databases/$(database)/documents/reviews/$(postId)).data.lastRoastId == roastId
+          && getAfter(/databases/$(database)/documents/reviews/$(postId)/roastAuthors/$(roastId)).data.uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      match /roastAuthors/{roastId} {
+        allow get: if signedIn() && resource.data.uid == request.auth.uid;
+        allow list, update, delete: if false;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is timestamp
+          && getAfter(/databases/$(database)/documents/reviews/$(postId)/roasts/$(roastId)).data.message is string
+          && getAfter(/databases/$(database)/documents/reviews/$(postId)).data.lastRoastId == roastId;
+      }
+    }
+  }
+}

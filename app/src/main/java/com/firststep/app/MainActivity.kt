@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,19 +21,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.firststep.app.ui.auth.AuthState
 import com.firststep.app.ui.auth.AuthViewModel
 import com.firststep.app.ui.auth.LoginScreen
 import com.firststep.app.ui.auth.OnboardingScreen
+import com.firststep.app.ui.auth.ProfileScreen
+import com.firststep.app.ui.home.HomeScreen
 import com.firststep.app.ui.unboxing.JobUnboxingScreen
 import com.firststep.app.ui.unboxing.ResultScreen
-import com.firststep.app.ui.unboxing.TaskDetailScreen
+import com.firststep.app.ui.unboxing.TaskDetailScreen as UnboxingTaskDetailScreen
 import com.firststep.app.ui.unboxing.UnboxingViewModel
+import com.firststep.app.ui.tasks.MyTasksScreen
+import com.firststep.app.ui.tasks.TaskBoardScreen
+import com.firststep.app.ui.tasks.TaskPostScreen
+import com.firststep.app.ui.tasks.TaskViewModel
+import com.firststep.app.ui.tasks.TaskAcceptScreen as MarketplaceTaskAcceptScreen
+import com.firststep.app.ui.reviews.PostReviewScreen
+import com.firststep.app.ui.reviews.ReviewDetailScreen
+import com.firststep.app.ui.reviews.ReviewViewModel
+import com.firststep.app.ui.reviews.StreetReviewFeedScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -54,8 +68,43 @@ private object FirstStepRoutes {
     const val TaskBoard = "task-board"
     const val Profile = "profile"
     const val JobUnboxing = "job-unboxing"
-    const val TaskDetail = "task-detail"
+    const val UnboxingTaskDetail = "unboxing-task-detail"
     const val Result = "unboxing-result"
+    const val PostTask = "post-task"
+    const val MyTasks = "my-tasks"
+    const val MarketplaceTaskDetail = "marketplace-task-detail/{taskId}"
+    const val StreetReviewFeed = "street-review-feed"
+    const val PostReview = "post-review"
+    const val ReviewDetail = "review-detail/{postId}"
+}
+
+private data class AppTab(
+    val route: String,
+    val label: String,
+    val emoji: String
+)
+
+private val appTabs = listOf(
+    AppTab(FirstStepRoutes.Home, "Home", "🏠"),
+    AppTab(FirstStepRoutes.TaskBoard, "Tasks", "💸"),
+    AppTab(FirstStepRoutes.JobUnboxing, "Unbox", "🎁"),
+    AppTab(FirstStepRoutes.StreetReviewFeed, "Reviews", "🥊"),
+    AppTab(FirstStepRoutes.Profile, "Profile", "👤")
+)
+
+private fun selectedTabRoute(route: String?): String = when (route) {
+    FirstStepRoutes.TaskBoard,
+    FirstStepRoutes.PostTask,
+    FirstStepRoutes.MyTasks,
+    FirstStepRoutes.MarketplaceTaskDetail -> FirstStepRoutes.TaskBoard
+    FirstStepRoutes.JobUnboxing,
+    FirstStepRoutes.UnboxingTaskDetail,
+    FirstStepRoutes.Result -> FirstStepRoutes.JobUnboxing
+    FirstStepRoutes.StreetReviewFeed,
+    FirstStepRoutes.PostReview,
+    FirstStepRoutes.ReviewDetail -> FirstStepRoutes.StreetReviewFeed
+    FirstStepRoutes.Profile -> FirstStepRoutes.Profile
+    else -> FirstStepRoutes.Home
 }
 
 @Composable
@@ -63,10 +112,23 @@ private fun FirstStepAppContent() {
     val navController = rememberNavController()
     val authViewModel: AuthViewModel = hiltViewModel()
     val unboxingViewModel: UnboxingViewModel = hiltViewModel()
+    val taskViewModel: TaskViewModel = hiltViewModel()
+    val reviewViewModel: ReviewViewModel = hiltViewModel()
     val authState by authViewModel.authState.collectAsState()
     val unboxingState by unboxingViewModel.uiState.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    LaunchedEffect(authState) {
+        if (authState == AuthState.Authenticated) {
+            taskViewModel.startObservingTasks()
+            reviewViewModel.startObservingReviews()
+        } else {
+            taskViewModel.stopObservingTasks()
+            reviewViewModel.stopObservingReviews()
+            unboxingViewModel.clearSession()
+        }
+    }
 
     LaunchedEffect(authState, currentRoute) {
         val destination = when (authState) {
@@ -77,8 +139,14 @@ private fun FirstStepAppContent() {
                     FirstStepRoutes.TaskBoard,
                     FirstStepRoutes.Profile,
                     FirstStepRoutes.JobUnboxing,
-                    FirstStepRoutes.TaskDetail,
-                    FirstStepRoutes.Result
+                    FirstStepRoutes.UnboxingTaskDetail,
+                    FirstStepRoutes.Result,
+                    FirstStepRoutes.PostTask,
+                    FirstStepRoutes.MyTasks,
+                    FirstStepRoutes.MarketplaceTaskDetail,
+                    FirstStepRoutes.StreetReviewFeed,
+                    FirstStepRoutes.PostReview,
+                    FirstStepRoutes.ReviewDetail
                 )
             ) FirstStepRoutes.Login else null
             AuthState.NeedsOnboarding -> if (
@@ -89,8 +157,14 @@ private fun FirstStepAppContent() {
                     FirstStepRoutes.TaskBoard,
                     FirstStepRoutes.Profile,
                     FirstStepRoutes.JobUnboxing,
-                    FirstStepRoutes.TaskDetail,
-                    FirstStepRoutes.Result
+                    FirstStepRoutes.UnboxingTaskDetail,
+                    FirstStepRoutes.Result,
+                    FirstStepRoutes.PostTask,
+                    FirstStepRoutes.MyTasks,
+                    FirstStepRoutes.MarketplaceTaskDetail,
+                    FirstStepRoutes.StreetReviewFeed,
+                    FirstStepRoutes.PostReview,
+                    FirstStepRoutes.ReviewDetail
                 )
             ) FirstStepRoutes.Onboarding else null
             AuthState.Authenticated -> if (
@@ -109,7 +183,7 @@ private fun FirstStepAppContent() {
         }
         if (destination != null && currentRoute != destination) {
             navController.navigate(destination) {
-                popUpTo(FirstStepRoutes.Splash) { inclusive = true }
+                popUpTo(currentRoute ?: FirstStepRoutes.Splash) { inclusive = true }
                 launchSingleTop = true
             }
         }
@@ -124,15 +198,39 @@ private fun FirstStepAppContent() {
             }
             unboxingState.task != null &&
                 unboxingState.evaluation == null &&
-                currentRoute != FirstStepRoutes.TaskDetail -> {
-                navController.navigate(FirstStepRoutes.TaskDetail) {
+                currentRoute != FirstStepRoutes.UnboxingTaskDetail -> {
+                navController.navigate(FirstStepRoutes.UnboxingTaskDetail) {
                     launchSingleTop = true
                 }
             }
         }
     }
 
-    Scaffold { contentPadding ->
+    Scaffold(
+        bottomBar = {
+            if (authState == AuthState.Authenticated) {
+                val selectedRoute = selectedTabRoute(currentRoute)
+                NavigationBar {
+                    appTabs.forEach { tab ->
+                        NavigationBarItem(
+                            selected = selectedRoute == tab.route,
+                            onClick = {
+                                if (selectedRoute != tab.route) {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(FirstStepRoutes.Home) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                            icon = { Text(tab.emoji) },
+                            label = { Text(tab.label) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { contentPadding ->
         NavHost(
             navController = navController,
             startDestination = FirstStepRoutes.Splash,
@@ -148,44 +246,36 @@ private fun FirstStepAppContent() {
                 OnboardingScreen(viewModel = authViewModel)
             }
             composable(FirstStepRoutes.Home) {
-                PlaceholderScreen(
-                    title = "Home",
-                    description = "Discover your next first experience.",
-                    actions = listOf(
-                        "Unbox a job 🎁" to FirstStepRoutes.JobUnboxing,
-                        "Explore Task Board" to FirstStepRoutes.TaskBoard,
-                        "View Profile" to FirstStepRoutes.Profile
-                    ),
-                    navController = navController
+                HomeScreen(
+                    onOpenUnboxing = { navController.navigate(FirstStepRoutes.JobUnboxing) },
+                    onOpenTaskBoard = { navController.navigate(FirstStepRoutes.TaskBoard) },
+                    onOpenMyTasks = { navController.navigate(FirstStepRoutes.MyTasks) },
+                    onOpenReviews = { navController.navigate(FirstStepRoutes.StreetReviewFeed) }
                 )
             }
             composable(FirstStepRoutes.TaskBoard) {
-                PlaceholderScreen(
-                    title = "Task Board",
-                    description = "Browse short, real-world tasks.",
-                    actions = listOf(
-                        "Home" to FirstStepRoutes.Home,
-                        "Profile" to FirstStepRoutes.Profile
-                    ),
-                    navController = navController
+                TaskBoardScreen(
+                    viewModel = taskViewModel,
+                    onTaskSelected = { taskId ->
+                        navController.navigate(
+                            FirstStepRoutes.MarketplaceTaskDetail.replace(
+                                "{taskId}",
+                                android.net.Uri.encode(taskId)
+                            )
+                        )
+                    },
+                    onPostTask = { navController.navigate(FirstStepRoutes.PostTask) },
+                    onMyTasks = { navController.navigate(FirstStepRoutes.MyTasks) }
                 )
             }
             composable(FirstStepRoutes.Profile) {
-                PlaceholderScreen(
-                    title = "Profile",
-                    description = "Your skills and experience will appear here.",
-                    actions = listOf(
-                        "Home" to FirstStepRoutes.Home,
-                        "Task Board" to FirstStepRoutes.TaskBoard
-                    ),
-                    navController = navController
-                )
+                ProfileScreen(viewModel = authViewModel)
             }
             composable(FirstStepRoutes.JobUnboxing) {
                 JobUnboxingScreen(viewModel = unboxingViewModel)
             }
-            composable(FirstStepRoutes.TaskDetail) {
-                TaskDetailScreen(
+            composable(FirstStepRoutes.UnboxingTaskDetail) {
+                UnboxingTaskDetailScreen(
                     viewModel = unboxingViewModel,
                     onBack = {
                         unboxingViewModel.clearSession()
@@ -200,6 +290,87 @@ private fun FirstStepAppContent() {
                         unboxingViewModel.clearSession()
                         navController.navigate(FirstStepRoutes.JobUnboxing) {
                             popUpTo(FirstStepRoutes.JobUnboxing) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(FirstStepRoutes.PostTask) {
+                TaskPostScreen(
+                    viewModel = taskViewModel,
+                    onTaskPosted = {
+                        navController.navigate(FirstStepRoutes.TaskBoard) {
+                            popUpTo(FirstStepRoutes.TaskBoard) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(FirstStepRoutes.MyTasks) {
+                MyTasksScreen(
+                    viewModel = taskViewModel,
+                    onTaskSelected = { taskId ->
+                        navController.navigate(
+                            FirstStepRoutes.MarketplaceTaskDetail.replace(
+                                "{taskId}",
+                                android.net.Uri.encode(taskId)
+                            )
+                        )
+                    }
+                )
+            }
+            composable(FirstStepRoutes.StreetReviewFeed) {
+                StreetReviewFeedScreen(
+                    viewModel = reviewViewModel,
+                    onPostReview = { navController.navigate(FirstStepRoutes.PostReview) },
+                    onReviewSelected = { postId ->
+                        navController.navigate(
+                            FirstStepRoutes.ReviewDetail.replace(
+                                "{postId}",
+                                android.net.Uri.encode(postId)
+                            )
+                        )
+                    }
+                )
+            }
+            composable(FirstStepRoutes.PostReview) {
+                PostReviewScreen(
+                    viewModel = reviewViewModel,
+                    onReviewPosted = { postId ->
+                        navController.navigate(
+                            FirstStepRoutes.ReviewDetail.replace(
+                                "{postId}",
+                                android.net.Uri.encode(postId)
+                            )
+                        ) {
+                            popUpTo(FirstStepRoutes.StreetReviewFeed) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(
+                route = FirstStepRoutes.ReviewDetail,
+                arguments = listOf(
+                    navArgument("postId") { type = NavType.StringType }
+                )
+            ) { entry ->
+                ReviewDetailScreen(
+                    postId = entry.arguments?.getString("postId").orEmpty(),
+                    viewModel = reviewViewModel
+                )
+            }
+            composable(
+                route = FirstStepRoutes.MarketplaceTaskDetail,
+                arguments = listOf(
+                    navArgument("taskId") { type = NavType.StringType }
+                )
+            ) { entry ->
+                MarketplaceTaskAcceptScreen(
+                    taskId = entry.arguments?.getString("taskId").orEmpty(),
+                    viewModel = taskViewModel,
+                    onOpenMyTasks = {
+                        navController.navigate(FirstStepRoutes.MyTasks) {
                             launchSingleTop = true
                         }
                     }
@@ -237,33 +408,3 @@ private fun SplashScreen(
     }
 }
 
-@Composable
-private fun PlaceholderScreen(
-    title: String,
-    description: String,
-    actions: List<Pair<String, String>>,
-    navController: NavHostController
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(text = title, style = MaterialTheme.typography.headlineMedium)
-        Text(
-            text = description,
-            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
-            style = MaterialTheme.typography.bodyLarge
-        )
-        actions.forEach { (label, route) ->
-            Button(
-                onClick = { navController.navigate(route) },
-                modifier = Modifier.padding(vertical = 4.dp)
-            ) {
-                Text(label)
-            }
-        }
-    }
-}

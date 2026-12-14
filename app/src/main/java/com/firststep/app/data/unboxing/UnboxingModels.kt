@@ -8,7 +8,7 @@ data class MiniTask(
 )
 
 data class TaskEvaluation(
-    val score: Int,
+    val score: Double,
     val strengths: List<String>,
     val improvements: List<String>,
     val verdict: String
@@ -39,7 +39,6 @@ data class GenerateTaskRequest(
 
 data class EvaluateTaskRequest(
     val role: String,
-    val userSkillLevel: String,
     val task: MiniTask,
-    val answer: String
+    val userAnswer: String
 )

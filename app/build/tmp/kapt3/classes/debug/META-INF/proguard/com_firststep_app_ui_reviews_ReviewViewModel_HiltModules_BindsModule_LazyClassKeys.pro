@@ -1,0 +1,1 @@
+-keep,allowobfuscation,allowshrinking class com.firststep.app.ui.reviews.ReviewViewModel

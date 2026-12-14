@@ -16,7 +16,6 @@ interface AiTaskRepository {
     suspend fun generateTask(role: Role, skillLevel: UserSkillLevel): MiniTask
     suspend fun evaluateTask(
         role: Role,
-        skillLevel: UserSkillLevel,
         task: MiniTask,
         answer: String
     ): TaskEvaluation
@@ -35,15 +34,13 @@ class AiTaskRepositoryImpl @Inject constructor(
 
     override suspend fun evaluateTask(
         role: Role,
-        skillLevel: UserSkillLevel,
         task: MiniTask,
         answer: String
     ): TaskEvaluation = api.evaluateTask(
         EvaluateTaskRequest(
             role = role.title,
-            userSkillLevel = skillLevel.name.lowercase(),
             task = task,
-            answer = answer
+            userAnswer = answer
         )
     )
 }

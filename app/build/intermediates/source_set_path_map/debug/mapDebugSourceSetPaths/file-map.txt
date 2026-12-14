@@ -1,0 +1,66 @@
+com.firststep.app-pngs-0 D:\First-step app\app\build\generated\res\pngs\debug
+com.firststep.app-res-1 D:\First-step app\app\build\generated\res\processDebugGoogleServices
+com.firststep.app-resValues-2 D:\First-step app\app\build\generated\res\resValues\debug
+com.firststep.app-updated_navigation_xml-3 D:\First-step app\app\build\generated\updated_navigation_xml\debug
+com.firststep.app-packageDebugResources-4 D:\First-step app\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.firststep.app-packageDebugResources-5 D:\First-step app\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.firststep.app-debug-6 D:\First-step app\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.firststep.app-debug-7 D:\First-step app\app\src\debug\res
+com.firststep.app-main-8 D:\First-step app\app\src\main\res
+com.firststep.app-datastore-preferences-core-release-9 D:\GradleCache\caches\9.5.0\transforms\00983743ddc883a15dd61d3c28626352\transformed\datastore-preferences-core-release\res
+com.firststep.app-customview-poolingcontainer-1.0.0-10 D:\GradleCache\caches\9.5.0\transforms\06473ca5722e2dd74e2fd0e427ddbef8\transformed\customview-poolingcontainer-1.0.0\res
+com.firststep.app-fragment-1.5.7-11 D:\GradleCache\caches\9.5.0\transforms\07e0975aef574c8008a9d6fbf6fbaa22\transformed\fragment-1.5.7\res
+com.firststep.app-activity-ktx-1.11.0-12 D:\GradleCache\caches\9.5.0\transforms\0a59ebe634004b8af968041904b592bd\transformed\activity-ktx-1.11.0\res
+com.firststep.app-ui-test-manifest-1.9.3-13 D:\GradleCache\caches\9.5.0\transforms\0aa49e81390c31d9696fa80589f2bea5\transformed\ui-test-manifest-1.9.3\res
+com.firststep.app-foundation-release-14 D:\GradleCache\caches\9.5.0\transforms\0cfa6d3edd5b1cfa6d339a4222141d8e\transformed\foundation-release\res
+com.firststep.app-material-15 D:\GradleCache\caches\9.5.0\transforms\0d6d6210caeca0173aacdb1644427d03\transformed\material\res
+com.firststep.app-tracing-1.2.0-16 D:\GradleCache\caches\9.5.0\transforms\13f1538f10ffb2a8cadfb15d16bbd3c8\transformed\tracing-1.2.0\res
+com.firststep.app-lifecycle-runtime-release-17 D:\GradleCache\caches\9.5.0\transforms\1efa771696d477f9011a7643f5a1d431\transformed\lifecycle-runtime-release\res
+com.firststep.app-appcompat-resources-1.7.1-18 D:\GradleCache\caches\9.5.0\transforms\2ca137dbb886aac5f19ccc59e528123a\transformed\appcompat-resources-1.7.1\res
+com.firststep.app-lifecycle-livedata-core-ktx-2.9.4-19 D:\GradleCache\caches\9.5.0\transforms\2d0d7ef030d66476b765e227d771f21e\transformed\lifecycle-livedata-core-ktx-2.9.4\res
+com.firststep.app-graphics-path-1.0.1-20 D:\GradleCache\caches\9.5.0\transforms\2d92fab5eed94a1dcfd843b776a844e2\transformed\graphics-path-1.0.1\res
+com.firststep.app-material3-21 D:\GradleCache\caches\9.5.0\transforms\2dbde3e53c0d1cbe2bc98cdee3d9ec4a\transformed\material3\res
+com.firststep.app-navigation-common-release-22 D:\GradleCache\caches\9.5.0\transforms\3564fa1528d27f9423082b9d51c7d0a2\transformed\navigation-common-release\res
+com.firststep.app-savedstate-release-23 D:\GradleCache\caches\9.5.0\transforms\3a65c5f989b85a9bff8fdb621966e241\transformed\savedstate-release\res
+com.firststep.app-core-common-2.0.3-24 D:\GradleCache\caches\9.5.0\transforms\3d0df169d80feeb459d6ac945095556c\transformed\core-common-2.0.3\res
+com.firststep.app-ui-release-25 D:\GradleCache\caches\9.5.0\transforms\3e512dc2f9d6903e2e7d847698a0db43\transformed\ui-release\res
+com.firststep.app-datastore-core-release-26 D:\GradleCache\caches\9.5.0\transforms\3fe627f3c752b794687af3dc6acd2f89\transformed\datastore-core-release\res
+com.firststep.app-lifecycle-livedata-core-2.9.4-27 D:\GradleCache\caches\9.5.0\transforms\45a296ac23e90208242ca1859fc3d115\transformed\lifecycle-livedata-core-2.9.4\res
+com.firststep.app-core-runtime-2.2.0-28 D:\GradleCache\caches\9.5.0\transforms\4e6d02f6f2f696ab76a9cc6925a06e54\transformed\core-runtime-2.2.0\res
+com.firststep.app-lifecycle-viewmodel-ktx-2.9.4-29 D:\GradleCache\caches\9.5.0\transforms\504ca9f73014bb67f512355dc643413f\transformed\lifecycle-viewmodel-ktx-2.9.4\res
+com.firststep.app-play-services-base-18.5.0-30 D:\GradleCache\caches\9.5.0\transforms\52e2e871b7dcea7c224e20dffadb9f4f\transformed\play-services-base-18.5.0\res
+com.firststep.app-core-1.17.0-31 D:\GradleCache\caches\9.5.0\transforms\568326396eae1f2cab4a3f98445d6dbb\transformed\core-1.17.0\res
+com.firststep.app-exifinterface-1.4.1-32 D:\GradleCache\caches\9.5.0\transforms\578df37adb15ff02adcae717f161a6ae\transformed\exifinterface-1.4.1\res
+com.firststep.app-lifecycle-viewmodel-savedstate-release-33 D:\GradleCache\caches\9.5.0\transforms\60209976a1beaf25b24959efa415d692\transformed\lifecycle-viewmodel-savedstate-release\res
+com.firststep.app-lifecycle-livedata-2.9.4-34 D:\GradleCache\caches\9.5.0\transforms\6b4cbe1209b6b827cf442072c3a7c121\transformed\lifecycle-livedata-2.9.4\res
+com.firststep.app-core-viewtree-1.0.0-35 D:\GradleCache\caches\9.5.0\transforms\6d9decb30e12ad0d10881845a48db3c5\transformed\core-viewtree-1.0.0\res
+com.firststep.app-credentials-play-services-auth-1.5.0-36 D:\GradleCache\caches\9.5.0\transforms\769c8f1736351fab86f4d2e36cdac225\transformed\credentials-play-services-auth-1.5.0\res
+com.firststep.app-annotation-experimental-1.5.0-37 D:\GradleCache\caches\9.5.0\transforms\787a3c2e92e8b4eadc652d92be2a5b81\transformed\annotation-experimental-1.5.0\res
+com.firststep.app-lifecycle-viewmodel-release-38 D:\GradleCache\caches\9.5.0\transforms\7dbcfdf109b20ce20d2091dce14d51c1\transformed\lifecycle-viewmodel-release\res
+com.firststep.app-hilt-navigation-1.2.0-39 D:\GradleCache\caches\9.5.0\transforms\7dc68db7f5788d2d6ccb788440dfec76\transformed\hilt-navigation-1.2.0\res
+com.firststep.app-emoji2-1.4.0-40 D:\GradleCache\caches\9.5.0\transforms\81fbf4f26e31c1bb113cf7f9e7a48826\transformed\emoji2-1.4.0\res
+com.firststep.app-activity-compose-1.11.0-41 D:\GradleCache\caches\9.5.0\transforms\8209ff32496f2eab83fec35a27fd0ae6\transformed\activity-compose-1.11.0\res
+com.firststep.app-lifecycle-process-2.9.4-42 D:\GradleCache\caches\9.5.0\transforms\85d2e12a44eb35f705016ec4f9863abb\transformed\lifecycle-process-2.9.4\res
+com.firststep.app-firebase-common-22.0.1-43 D:\GradleCache\caches\9.5.0\transforms\89a1e5a26a788855cfc4cece8a1f6838\transformed\firebase-common-22.0.1\res
+com.firststep.app-lifecycle-runtime-compose-release-44 D:\GradleCache\caches\9.5.0\transforms\9288884b3a1952cc970150fd11a0bcac\transformed\lifecycle-runtime-compose-release\res
+com.firststep.app-play-services-basement-18.4.0-45 D:\GradleCache\caches\9.5.0\transforms\94106d97283e6d477374b164a1f816d3\transformed\play-services-basement-18.4.0\res
+com.firststep.app-navigation-compose-release-46 D:\GradleCache\caches\9.5.0\transforms\95995a45d4ae11e7f8bac6fdc7dae336\transformed\navigation-compose-release\res
+com.firststep.app-navigation-runtime-release-47 D:\GradleCache\caches\9.5.0\transforms\9ccf7d7063fa800bd1f062f614c5a5dc\transformed\navigation-runtime-release\res
+com.firststep.app-browser-1.4.0-48 D:\GradleCache\caches\9.5.0\transforms\9e0927c0b40ec9e42b6953e2582ee74b\transformed\browser-1.4.0\res
+com.firststep.app-play-services-auth-21.1.1-49 D:\GradleCache\caches\9.5.0\transforms\a15434897e17f91ca8f805dbe437dbe7\transformed\play-services-auth-21.1.1\res
+com.firststep.app-emoji2-views-helper-1.4.0-50 D:\GradleCache\caches\9.5.0\transforms\a75640f2fccf59ed4932785bbf7a9e32\transformed\emoji2-views-helper-1.4.0\res
+com.firststep.app-datastore-release-51 D:\GradleCache\caches\9.5.0\transforms\a8dbe8e3b84ff2738b7827066295b62a\transformed\datastore-release\res
+com.firststep.app-activity-1.11.0-52 D:\GradleCache\caches\9.5.0\transforms\af3d40b27c149dfe50e5472a1e6bb0e3\transformed\activity-1.11.0\res
+com.firststep.app-appcompat-1.7.1-53 D:\GradleCache\caches\9.5.0\transforms\b3c2403adcad17cd97ad59427862c6bc\transformed\appcompat-1.7.1\res
+com.firststep.app-biometric-1.1.0-54 D:\GradleCache\caches\9.5.0\transforms\b40952566fd8428ea6bc4a31d1088b2b\transformed\biometric-1.1.0\res
+com.firststep.app-core-ktx-1.17.0-55 D:\GradleCache\caches\9.5.0\transforms\b9fa882f88dcba967564be64f9e1680a\transformed\core-ktx-1.17.0\res
+com.firststep.app-hilt-navigation-compose-1.2.0-56 D:\GradleCache\caches\9.5.0\transforms\c506b0dcc443466041aed8a601c16088\transformed\hilt-navigation-compose-1.2.0\res
+com.firststep.app-datastore-preferences-release-57 D:\GradleCache\caches\9.5.0\transforms\c91d4a83ad056533a8710a249438692d\transformed\datastore-preferences-release\res
+com.firststep.app-startup-runtime-1.2.0-58 D:\GradleCache\caches\9.5.0\transforms\cd6f4c3084431f7acf1a69e1b6ff2441\transformed\startup-runtime-1.2.0\res
+com.firststep.app-coil-core-release-59 D:\GradleCache\caches\9.5.0\transforms\dba7938a8692060b6f7cff72436cd6e2\transformed\coil-core-release\res
+com.firststep.app-room-ktx-2.8.0-60 D:\GradleCache\caches\9.5.0\transforms\dca766c903ecb1c8520730db7394b496\transformed\room-ktx-2.8.0\res
+com.firststep.app-lifecycle-viewmodel-compose-release-61 D:\GradleCache\caches\9.5.0\transforms\e0a49d07eebc9eeb6fc745648cea3034\transformed\lifecycle-viewmodel-compose-release\res
+com.firststep.app-credentials-1.5.0-62 D:\GradleCache\caches\9.5.0\transforms\e8082d9eda9ba2d49478b2abbf7766ba\transformed\credentials-1.5.0\res
+com.firststep.app-ui-graphics-release-63 D:\GradleCache\caches\9.5.0\transforms\ef834b1e9b80ae0eb8bafb29e492febe\transformed\ui-graphics-release\res
+com.firststep.app-profileinstaller-1.4.1-64 D:\GradleCache\caches\9.5.0\transforms\ef8d714ea343eb4631c8d027729636ed\transformed\profileinstaller-1.4.1\res
+com.firststep.app-savedstate-ktx-1.3.3-65 D:\GradleCache\caches\9.5.0\transforms\f6d00506a542b3bb1b6defcb2cf20bb4\transformed\savedstate-ktx-1.3.3\res

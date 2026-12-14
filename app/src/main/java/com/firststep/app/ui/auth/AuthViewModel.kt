@@ -32,6 +32,9 @@ data class AuthUiState(
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
+    val currentUserEmail: String?
+        get() = authRepository.currentUser?.email
+
     private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
@@ -82,6 +85,11 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             updateAuthState(authRepository.currentUser)
         }
+    }
+
+    fun signOut() {
+        authRepository.signOut()
+        _uiState.value = AuthUiState()
     }
 
     fun clearError() {

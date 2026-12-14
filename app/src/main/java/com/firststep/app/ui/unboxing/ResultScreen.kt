@@ -27,15 +27,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.drawLayer
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.firststep.app.data.unboxing.Role
 import com.firststep.app.data.unboxing.TaskEvaluation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Locale
 
 @Composable
 fun ResultScreen(
@@ -135,6 +138,8 @@ fun ResultScreen(
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
                         context.startActivity(Intent.createChooser(shareIntent, "Share your result"))
+                    } catch (exception: CancellationException) {
+                        throw exception
                     } catch (exception: Exception) {
                         android.widget.Toast.makeText(
                             context,
@@ -182,7 +187,7 @@ private fun ShareResultCard(
         Text("FIRSTSTEP ✦ JOB UNBOXING", color = Color.White, style = MaterialTheme.typography.labelLarge)
         Text("${role.emoji} ${role.title}", color = Color.White, style = MaterialTheme.typography.titleLarge)
         Text(
-            "${evaluation.score}",
+            formatScore(evaluation.score),
             color = Color.White,
             style = MaterialTheme.typography.displayLarge
         )
@@ -190,6 +195,10 @@ private fun ShareResultCard(
         Text(evaluation.verdict, color = Color.White, style = MaterialTheme.typography.titleMedium)
     }
 }
+
+private fun formatScore(score: Double): String =
+    if (score % 1.0 == 0.0) score.toInt().toString()
+    else String.format(Locale.getDefault(), "%.1f", score)
 
 @Composable
 private fun FeedbackSection(

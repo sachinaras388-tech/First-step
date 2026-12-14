@@ -89,7 +89,7 @@ class UnboxingViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val evaluation = repository.evaluateTask(role, state.skillLevel, task, answer.trim())
+                val evaluation = repository.evaluateTask(role, task, answer.trim())
                 _uiState.update {
                     it.copy(evaluation = evaluation, isLoading = false)
                 }

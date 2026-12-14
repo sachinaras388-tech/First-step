@@ -4,6 +4,9 @@ import com.firststep.app.BuildConfig
 import com.firststep.app.data.unboxing.AiTaskApi
 import com.firststep.app.data.unboxing.AiTaskRepository
 import com.firststep.app.data.unboxing.AiTaskRepositoryImpl
+import com.firststep.app.data.tasks.FirestoreTaskRepository
+import com.firststep.app.data.tasks.SubmissionQualityApi
+import com.firststep.app.data.tasks.TaskRepository
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Binds
@@ -31,15 +34,24 @@ object AiTaskNetworkModule {
 
     @Provides
     @Singleton
-    fun provideAiTaskApi(
+    fun provideRetrofit(
         moshi: Moshi,
         okHttpClient: OkHttpClient
-    ): AiTaskApi = Retrofit.Builder()
+    ): Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.AI_API_BASE_URL)
         .client(okHttpClient)
         .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
-        .create(AiTaskApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAiTaskApi(retrofit: Retrofit): AiTaskApi =
+        retrofit.create(AiTaskApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideSubmissionQualityApi(retrofit: Retrofit): SubmissionQualityApi =
+        retrofit.create(SubmissionQualityApi::class.java)
 }
 
 @Module
@@ -50,4 +62,14 @@ abstract class AiTaskRepositoryModule {
     abstract fun bindAiTaskRepository(
         implementation: AiTaskRepositoryImpl
     ): AiTaskRepository
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class TaskRepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindTaskRepository(
+        implementation: FirestoreTaskRepository
+    ): TaskRepository
 }

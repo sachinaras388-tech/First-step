@@ -7,13 +7,17 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val aiApiBaseUrl = providers.gradleProperty("FIRSTSTEP_AI_BASE_URL")
-    .orElse("https://your-server.example/")
-    .get()
+val configuredAiApiBaseUrl = providers.gradleProperty("FIRSTSTEP_AI_BASE_URL")
+    .map { it.trim() }
+    .orNull
+    ?.takeIf(String::isNotBlank)
+val debugAiApiBaseUrl = configuredAiApiBaseUrl ?: "http://10.0.2.2:3000/"
+val releaseAiApiBaseUrl = configuredAiApiBaseUrl ?: "https://your-server.example/"
 
 android {
     namespace = "com.firststep.app"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.firststep.app"
@@ -21,7 +25,15 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-        buildConfigField("String", "AI_API_BASE_URL", "\"$aiApiBaseUrl\"")
+    }
+
+    buildTypes {
+        getByName("debug") {
+            buildConfigField("String", "AI_API_BASE_URL", "\"$debugAiApiBaseUrl\"")
+        }
+        getByName("release") {
+            buildConfigField("String", "AI_API_BASE_URL", "\"$releaseAiApiBaseUrl\"")
+        }
     }
 
     buildFeatures {
@@ -67,6 +79,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.3.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-storage")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
 
     // Google sign-in using Credential Manager
