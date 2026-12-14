@@ -32,27 +32,32 @@ public final class FirestoreTaskRepository_Factory implements Factory<FirestoreT
 
   private final Provider<SubmissionQualityApi> qualityApiProvider;
 
+  private final Provider<TaskCacheDao> taskCacheDaoProvider;
+
   private FirestoreTaskRepository_Factory(Provider<FirebaseFirestore> firestoreProvider,
       Provider<FirebaseAuth> firebaseAuthProvider,
-      Provider<SubmissionQualityApi> qualityApiProvider) {
+      Provider<SubmissionQualityApi> qualityApiProvider,
+      Provider<TaskCacheDao> taskCacheDaoProvider) {
     this.firestoreProvider = firestoreProvider;
     this.firebaseAuthProvider = firebaseAuthProvider;
     this.qualityApiProvider = qualityApiProvider;
+    this.taskCacheDaoProvider = taskCacheDaoProvider;
   }
 
   @Override
   public FirestoreTaskRepository get() {
-    return newInstance(firestoreProvider.get(), firebaseAuthProvider.get(), qualityApiProvider.get());
+    return newInstance(firestoreProvider.get(), firebaseAuthProvider.get(), qualityApiProvider.get(), taskCacheDaoProvider.get());
   }
 
   public static FirestoreTaskRepository_Factory create(
       Provider<FirebaseFirestore> firestoreProvider, Provider<FirebaseAuth> firebaseAuthProvider,
-      Provider<SubmissionQualityApi> qualityApiProvider) {
-    return new FirestoreTaskRepository_Factory(firestoreProvider, firebaseAuthProvider, qualityApiProvider);
+      Provider<SubmissionQualityApi> qualityApiProvider,
+      Provider<TaskCacheDao> taskCacheDaoProvider) {
+    return new FirestoreTaskRepository_Factory(firestoreProvider, firebaseAuthProvider, qualityApiProvider, taskCacheDaoProvider);
   }
 
   public static FirestoreTaskRepository newInstance(FirebaseFirestore firestore,
-      FirebaseAuth firebaseAuth, SubmissionQualityApi qualityApi) {
-    return new FirestoreTaskRepository(firestore, firebaseAuth, qualityApi);
+      FirebaseAuth firebaseAuth, SubmissionQualityApi qualityApi, TaskCacheDao taskCacheDao) {
+    return new FirestoreTaskRepository(firestore, firebaseAuth, qualityApi, taskCacheDao);
   }
 }

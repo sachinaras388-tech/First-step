@@ -1,7 +1,6 @@
 package com.firststep.app.ui.tasks;
 
 import androidx.compose.foundation.layout.Arrangement;
-import androidx.compose.foundation.layout.LazyColumn;
 import androidx.compose.runtime.Composable;
 import androidx.compose.ui.Alignment;
 import androidx.compose.ui.Modifier;

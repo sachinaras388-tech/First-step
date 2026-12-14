@@ -1,6 +1,7 @@
 package com.firststep.app.ui.unboxing;
 
 import androidx.lifecycle.ViewModel;
+import com.firststep.app.data.analytics.AnalyticsTracker;
 import com.firststep.app.data.unboxing.AiTaskRepository;
 import com.firststep.app.data.unboxing.MiniTask;
 import com.firststep.app.data.unboxing.Role;

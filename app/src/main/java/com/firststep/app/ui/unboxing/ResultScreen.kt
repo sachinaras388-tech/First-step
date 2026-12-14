@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.drawLayer
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.firststep.app.data.unboxing.Role
@@ -91,7 +90,7 @@ fun ResultScreen(
                 graphicsLayer.record {
                     this@drawWithContent.drawContent()
                 }
-                drawLayer(graphicsLayer)
+                drawContent()
             }
         ) {
             ShareResultCard(role = role, evaluation = evaluation)

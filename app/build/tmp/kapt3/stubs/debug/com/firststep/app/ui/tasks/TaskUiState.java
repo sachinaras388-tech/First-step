@@ -5,6 +5,7 @@ import com.firststep.app.data.tasks.Task;
 import com.firststep.app.data.tasks.TaskCategories;
 import com.firststep.app.data.tasks.TaskRepository;
 import com.firststep.app.data.tasks.TaskStatus;
+import com.firststep.app.data.analytics.AnalyticsTracker;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import java.time.LocalDate;
 import kotlinx.coroutines.flow.StateFlow;

@@ -12,7 +12,23 @@ val configuredAiApiBaseUrl = providers.gradleProperty("FIRSTSTEP_AI_BASE_URL")
     .orNull
     ?.takeIf(String::isNotBlank)
 val debugAiApiBaseUrl = configuredAiApiBaseUrl ?: "http://10.0.2.2:3000/"
-val releaseAiApiBaseUrl = configuredAiApiBaseUrl ?: "https://your-server.example/"
+val releaseAiApiBaseUrl = configuredAiApiBaseUrl.orEmpty()
+val validateReleaseAiApiBaseUrl = tasks.register("validateReleaseAiApiBaseUrl") {
+    doLast {
+        val url = configuredAiApiBaseUrl
+        if (url == null || !url.startsWith("https://") || !url.endsWith("/")) {
+            throw GradleException(
+                "Set FIRSTSTEP_AI_BASE_URL to your deployed HTTPS backend origin, ending in /."
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name.contains("Release") && name != validateReleaseAiApiBaseUrl.name) {
+        dependsOn(validateReleaseAiApiBaseUrl)
+    }
+}
 
 android {
     namespace = "com.firststep.app"
@@ -78,6 +94,9 @@ dependencies {
     // Firebase Auth and Firestore
     implementation(platform("com.google.firebase:firebase-bom:34.3.0"))
     implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-functions")
+    implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-storage")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")

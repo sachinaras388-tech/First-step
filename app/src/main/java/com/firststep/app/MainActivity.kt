@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,8 +32,10 @@ import com.firststep.app.ui.auth.AuthState
 import com.firststep.app.ui.auth.AuthViewModel
 import com.firststep.app.ui.auth.LoginScreen
 import com.firststep.app.ui.auth.OnboardingScreen
-import com.firststep.app.ui.auth.ProfileScreen
+import com.firststep.app.ui.components.GlobalLoadingErrorHost
 import com.firststep.app.ui.home.HomeScreen
+import com.firststep.app.ui.settings.SettingsScreen
+import com.firststep.app.ui.settings.SettingsViewModel
 import com.firststep.app.ui.unboxing.JobUnboxingScreen
 import com.firststep.app.ui.unboxing.ResultScreen
 import com.firststep.app.ui.unboxing.TaskDetailScreen as UnboxingTaskDetailScreen
@@ -67,6 +70,7 @@ private object FirstStepRoutes {
     const val Home = "home"
     const val TaskBoard = "task-board"
     const val Profile = "profile"
+    const val Settings = "settings"
     const val JobUnboxing = "job-unboxing"
     const val UnboxingTaskDetail = "unboxing-task-detail"
     const val Result = "unboxing-result"
@@ -89,7 +93,7 @@ private val appTabs = listOf(
     AppTab(FirstStepRoutes.TaskBoard, "Tasks", "💸"),
     AppTab(FirstStepRoutes.JobUnboxing, "Unbox", "🎁"),
     AppTab(FirstStepRoutes.StreetReviewFeed, "Reviews", "🥊"),
-    AppTab(FirstStepRoutes.Profile, "Profile", "👤")
+    AppTab(FirstStepRoutes.Settings, "Settings", "⚙️")
 )
 
 private fun selectedTabRoute(route: String?): String = when (route) {
@@ -103,7 +107,8 @@ private fun selectedTabRoute(route: String?): String = when (route) {
     FirstStepRoutes.StreetReviewFeed,
     FirstStepRoutes.PostReview,
     FirstStepRoutes.ReviewDetail -> FirstStepRoutes.StreetReviewFeed
-    FirstStepRoutes.Profile -> FirstStepRoutes.Profile
+    FirstStepRoutes.Profile,
+    FirstStepRoutes.Settings -> FirstStepRoutes.Settings
     else -> FirstStepRoutes.Home
 }
 
@@ -114,10 +119,40 @@ private fun FirstStepAppContent() {
     val unboxingViewModel: UnboxingViewModel = hiltViewModel()
     val taskViewModel: TaskViewModel = hiltViewModel()
     val reviewViewModel: ReviewViewModel = hiltViewModel()
+    val settingsViewModel: SettingsViewModel = hiltViewModel()
     val authState by authViewModel.authState.collectAsState()
+    val authUiState by authViewModel.uiState.collectAsState()
     val unboxingState by unboxingViewModel.uiState.collectAsState()
+    val taskState by taskViewModel.uiState.collectAsState()
+    val reviewState by reviewViewModel.uiState.collectAsState()
+    val settingsState by settingsViewModel.uiState.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val globalLoading = authState == AuthState.Loading ||
+        authUiState.isLoading ||
+        unboxingState.isLoading ||
+        settingsState.isLoading ||
+        settingsState.isSaving ||
+        settingsState.isDeletingAccount ||
+        taskState.isSaving ||
+        reviewState.isSaving ||
+        (currentRoute == FirstStepRoutes.TaskBoard && taskState.isBoardLoading) ||
+        (currentRoute == FirstStepRoutes.MyTasks && taskState.isMyTasksLoading) ||
+        (currentRoute == FirstStepRoutes.StreetReviewFeed && reviewState.isPostLoading) ||
+        (currentRoute == FirstStepRoutes.ReviewDetail && reviewState.areRoastsLoading)
+    val globalError = settingsState.errorMessage
+        ?: authUiState.errorMessage
+        ?: unboxingState.errorMessage
+        ?: taskState.errorMessage
+        ?: reviewState.errorMessage
+    val dismissGlobalError = when {
+        settingsState.errorMessage != null -> settingsViewModel::clearError
+        authUiState.errorMessage != null -> authViewModel::clearError
+        unboxingState.errorMessage != null -> unboxingViewModel::clearError
+        taskState.errorMessage != null -> taskViewModel::clearError
+        reviewState.errorMessage != null -> reviewViewModel::clearError
+        else -> ({})
+    }
 
     LaunchedEffect(authState) {
         if (authState == AuthState.Authenticated) {
@@ -138,6 +173,7 @@ private fun FirstStepAppContent() {
                     FirstStepRoutes.Home,
                     FirstStepRoutes.TaskBoard,
                     FirstStepRoutes.Profile,
+                    FirstStepRoutes.Settings,
                     FirstStepRoutes.JobUnboxing,
                     FirstStepRoutes.UnboxingTaskDetail,
                     FirstStepRoutes.Result,
@@ -156,6 +192,7 @@ private fun FirstStepAppContent() {
                     FirstStepRoutes.Home,
                     FirstStepRoutes.TaskBoard,
                     FirstStepRoutes.Profile,
+                    FirstStepRoutes.Settings,
                     FirstStepRoutes.JobUnboxing,
                     FirstStepRoutes.UnboxingTaskDetail,
                     FirstStepRoutes.Result,
@@ -189,16 +226,15 @@ private fun FirstStepAppContent() {
         }
     }
 
-    LaunchedEffect(unboxingState.task, unboxingState.evaluation, currentRoute) {
+    LaunchedEffect(unboxingState.task, unboxingState.evaluation) {
         when {
-            unboxingState.evaluation != null && currentRoute != FirstStepRoutes.Result -> {
+            unboxingState.evaluation != null -> {
                 navController.navigate(FirstStepRoutes.Result) {
                     launchSingleTop = true
                 }
             }
             unboxingState.task != null &&
-                unboxingState.evaluation == null &&
-                currentRoute != FirstStepRoutes.UnboxingTaskDetail -> {
+                unboxingState.evaluation == null -> {
                 navController.navigate(FirstStepRoutes.UnboxingTaskDetail) {
                     launchSingleTop = true
                 }
@@ -231,11 +267,16 @@ private fun FirstStepAppContent() {
             }
         }
     ) { contentPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = FirstStepRoutes.Splash,
-            modifier = Modifier.padding(contentPadding)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
         ) {
+            NavHost(
+                navController = navController,
+                startDestination = FirstStepRoutes.Splash,
+                modifier = Modifier.fillMaxSize()
+            ) {
             composable(FirstStepRoutes.Splash) {
                 SplashScreen(authState, authViewModel)
             }
@@ -269,7 +310,10 @@ private fun FirstStepAppContent() {
                 )
             }
             composable(FirstStepRoutes.Profile) {
-                ProfileScreen(viewModel = authViewModel)
+                SettingsScreen(viewModel = settingsViewModel)
+            }
+            composable(FirstStepRoutes.Settings) {
+                SettingsScreen(viewModel = settingsViewModel)
             }
             composable(FirstStepRoutes.JobUnboxing) {
                 JobUnboxingScreen(viewModel = unboxingViewModel)
@@ -376,6 +420,13 @@ private fun FirstStepAppContent() {
                     }
                 )
             }
+            }
+            GlobalLoadingErrorHost(
+                isLoading = globalLoading,
+                errorMessage = globalError,
+                onDismissError = dismissGlobalError,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
     }
 }

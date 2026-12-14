@@ -2,6 +2,7 @@ package com.firststep.app.ui.unboxing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.firststep.app.data.analytics.AnalyticsTracker
 import com.firststep.app.data.unboxing.AiTaskRepository
 import com.firststep.app.data.unboxing.MiniTask
 import com.firststep.app.data.unboxing.Role
@@ -30,7 +31,8 @@ data class UnboxingUiState(
 
 @HiltViewModel
 class UnboxingViewModel @Inject constructor(
-    private val repository: AiTaskRepository
+    private val repository: AiTaskRepository,
+    private val analyticsTracker: AnalyticsTracker
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(UnboxingUiState())
     val uiState: StateFlow<UnboxingUiState> = _uiState.asStateFlow()
@@ -90,6 +92,10 @@ class UnboxingViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val evaluation = repository.evaluateTask(role, task, answer.trim())
+                analyticsTracker.logEvent(
+                    "unboxing_completed",
+                    mapOf("role" to role.title)
+                )
                 _uiState.update {
                     it.copy(evaluation = evaluation, isLoading = false)
                 }
@@ -110,6 +116,10 @@ class UnboxingViewModel @Inject constructor(
     fun clearSession() {
         timerJob?.cancel()
         _uiState.value = UnboxingUiState(skillLevel = _uiState.value.skillLevel)
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
     }
 
     private fun startTimer() {

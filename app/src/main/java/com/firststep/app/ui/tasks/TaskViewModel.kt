@@ -6,6 +6,7 @@ import com.firststep.app.data.tasks.Task
 import com.firststep.app.data.tasks.TaskCategories
 import com.firststep.app.data.tasks.TaskRepository
 import com.firststep.app.data.tasks.TaskStatus
+import com.firststep.app.data.analytics.AnalyticsTracker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -34,11 +35,13 @@ data class TaskUiState(
 
 @HiltViewModel
 class TaskViewModel @Inject constructor(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val analyticsTracker: AnalyticsTracker
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TaskUiState())
     val uiState: StateFlow<TaskUiState> = _uiState.asStateFlow()
     private var openTasksJob: Job? = null
+    private var cachedTasksJob: Job? = null
     private var myTasksJob: Job? = null
 
     fun startObservingTasks(forceRefresh: Boolean = false) {
@@ -58,6 +61,7 @@ class TaskViewModel @Inject constructor(
         }
 
         openTasksJob?.cancel()
+        cachedTasksJob?.cancel()
         myTasksJob?.cancel()
         _uiState.update {
             it.copy(
@@ -66,6 +70,25 @@ class TaskViewModel @Inject constructor(
                 isMyTasksLoading = true,
                 errorMessage = null
             )
+        }
+
+        cachedTasksJob = viewModelScope.launch {
+            repository.observeCachedOpenTasks()
+                .catch { exception ->
+                    _uiState.update {
+                        it.copy(errorMessage = exception.message ?: "Couldn't read cached tasks.")
+                    }
+                }
+                .collect { tasks ->
+                    if (tasks.isNotEmpty() && _uiState.value.openTasks.isEmpty()) {
+                        _uiState.update {
+                            it.copy(
+                                openTasks = tasks,
+                                isBoardLoading = false
+                            )
+                        }
+                    }
+                }
         }
 
         openTasksJob = viewModelScope.launch {
@@ -86,6 +109,15 @@ class TaskViewModel @Inject constructor(
                             },
                             isBoardLoading = false
                         )
+                    }
+                    try {
+                        repository.cacheOpenTasks(tasks)
+                    } catch (exception: CancellationException) {
+                        throw exception
+                    } catch (exception: Exception) {
+                        _uiState.update {
+                            it.copy(errorMessage = exception.message ?: "Couldn't save the task cache.")
+                        }
                     }
                 }
         }
@@ -117,8 +149,10 @@ class TaskViewModel @Inject constructor(
 
     fun stopObservingTasks() {
         openTasksJob?.cancel()
+        cachedTasksJob?.cancel()
         myTasksJob?.cancel()
         openTasksJob = null
+        cachedTasksJob = null
         myTasksJob = null
         _uiState.value = TaskUiState(
             isBoardLoading = false,
@@ -199,6 +233,10 @@ class TaskViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(isSaving = false, postedTaskId = createdTask.id)
                 }
+                analyticsTracker.logEvent(
+                    "task_posted",
+                    mapOf("category" to createdTask.category)
+                )
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -232,6 +270,10 @@ class TaskViewModel @Inject constructor(
             try {
                 val acceptedTask = repository.acceptTask(task.id, uid)
                 _uiState.update { it.copy(selectedTask = acceptedTask, isSaving = false) }
+                analyticsTracker.logEvent(
+                    "task_accepted",
+                    mapOf("category" to acceptedTask.category)
+                )
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

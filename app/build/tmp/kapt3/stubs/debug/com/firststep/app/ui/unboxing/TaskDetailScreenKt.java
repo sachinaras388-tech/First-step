@@ -2,7 +2,6 @@ package com.firststep.app.ui.unboxing;
 
 import androidx.compose.foundation.layout.Arrangement;
 import androidx.compose.runtime.Composable;
-import androidx.compose.runtime.rememberSaveable;
 import androidx.compose.ui.Modifier;
 import androidx.compose.ui.graphics.Brush;
 import com.firststep.app.data.unboxing.MiniTask;

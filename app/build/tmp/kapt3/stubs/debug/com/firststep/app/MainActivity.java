@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier;
 import androidx.navigation.NavType;
 import com.firststep.app.ui.auth.AuthState;
 import com.firststep.app.ui.auth.AuthViewModel;
+import com.firststep.app.ui.settings.SettingsViewModel;
 import com.firststep.app.ui.unboxing.UnboxingViewModel;
 import com.firststep.app.ui.tasks.TaskViewModel;
 import com.firststep.app.ui.reviews.ReviewViewModel;

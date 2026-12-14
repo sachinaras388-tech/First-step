@@ -2,6 +2,7 @@ package com.firststep.app.ui.reviews;
 
 import android.net.Uri;
 import androidx.lifecycle.ViewModel;
+import com.firststep.app.data.analytics.AnalyticsTracker;
 import com.firststep.app.data.reviews.ReviewPost;
 import com.firststep.app.data.reviews.ReviewRepository;
 import com.firststep.app.data.reviews.Roast;

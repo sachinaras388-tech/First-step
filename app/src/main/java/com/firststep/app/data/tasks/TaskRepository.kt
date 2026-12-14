@@ -8,6 +8,7 @@ import com.google.firebase.firestore.Query
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -33,6 +34,8 @@ interface TaskRepository {
     val currentUserId: String?
 
     fun observeOpenTasks(): Flow<List<Task>>
+    fun observeCachedOpenTasks(): Flow<List<Task>>
+    suspend fun cacheOpenTasks(tasks: List<Task>)
     fun observeMyTasks(uid: String): Flow<List<Task>>
     suspend fun getTask(taskId: String): Task?
     suspend fun createTask(task: Task): Task
@@ -54,13 +57,21 @@ interface TaskRepository {
 class FirestoreTaskRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val firebaseAuth: FirebaseAuth,
-    private val qualityApi: SubmissionQualityApi
+    private val qualityApi: SubmissionQualityApi,
+    private val taskCacheDao: TaskCacheDao
 ) : TaskRepository {
     override val currentUserId: String?
         get() = firebaseAuth.currentUser?.uid
 
     override fun observeOpenTasks(): Flow<List<Task>> =
         observeTasks(firestore.collection(TASKS).whereEqualTo("status", TaskStatus.OPEN))
+
+    override fun observeCachedOpenTasks(): Flow<List<Task>> =
+        taskCacheDao.observeOpenTasks().map { entities -> entities.map(TaskCacheEntity::toTask) }
+
+    override suspend fun cacheOpenTasks(tasks: List<Task>) {
+        taskCacheDao.replaceOpenTasks(tasks.map(TaskCacheEntity::fromTask))
+    }
 
     override fun observeMyTasks(uid: String): Flow<List<Task>> =
         observeTasks(firestore.collection(TASKS).whereEqualTo("acceptedBy", uid))

@@ -30,26 +30,54 @@ service cloud.firestore {
         allow get, list: if signedIn() && request.auth.uid == uid;
         allow create, update: if signedIn()
           && request.auth.uid == uid
-          && profileId == 'answers'
-          && request.resource.data.keys().hasOnly([
-            'interests',
-            'timePerDayMinutes',
-            'goal',
-            'onboardingComplete'
-          ])
-          && request.resource.data.interests is list
-          && request.resource.data.interests.size() > 0
-          && request.resource.data.interests.size() <= 6
-          && request.resource.data.timePerDayMinutes is int
-          && request.resource.data.timePerDayMinutes >= 30
-          && request.resource.data.timePerDayMinutes <= 240
-          && request.resource.data.goal in [
-            'Explore careers',
-            'Earn first income',
-            'Build portfolio'
-          ]
-          && request.resource.data.onboardingComplete == true;
+          && (
+            (profileId == 'answers'
+              && request.resource.data.keys().hasOnly([
+                'interests',
+                'timePerDayMinutes',
+                'goal',
+                'onboardingComplete'
+              ])
+              && request.resource.data.interests is list
+              && request.resource.data.interests.size() > 0
+              && request.resource.data.interests.size() <= 6
+              && request.resource.data.timePerDayMinutes is int
+              && request.resource.data.timePerDayMinutes >= 30
+              && request.resource.data.timePerDayMinutes <= 240
+              && request.resource.data.goal in [
+                'Explore careers',
+                'Earn first income',
+                'Build portfolio'
+              ]
+              && request.resource.data.onboardingComplete == true)
+            ||
+            (profileId == 'public'
+              && request.resource.data.keys().hasOnly(['name', 'avatarUrl', 'skills'])
+              && request.resource.data.name is string
+              && request.resource.data.name.size() >= 2
+              && request.resource.data.name.size() <= 80
+              && (request.resource.data.avatarUrl == null
+                || request.resource.data.avatarUrl is string)
+              && request.resource.data.skills is list
+              && request.resource.data.skills.size() <= 12)
+            ||
+            (profileId == 'settings'
+              && request.resource.data.keys().hasOnly(['notificationsEnabled'])
+              && request.resource.data.notificationsEnabled is bool)
+          );
         allow delete: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['token', 'enabled', 'updatedAt'])
+          && request.resource.data.token is string
+          && request.resource.data.token.size() > 0
+          && request.resource.data.enabled == true
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == uid;
       }
     }
 
@@ -57,19 +85,51 @@ service cloud.firestore {
       allow get, list: if signedIn();
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'title',
+          'description',
+          'budget',
+          'currency',
+          'timeEstimateMinutes',
+          'deadline',
+          'category',
+          'postedBy',
+          'postedByName',
+          'acceptedBy',
+          'status',
+          'createdAt',
+          'submittedAnswer',
+          'qualityCheckPassed',
+          'completedAt'
+        ])
         && request.resource.data.id == taskId
         && request.resource.data.postedBy == request.auth.uid
         && request.resource.data.status == 'open'
-        && request.resource.data.acceptedBy == null
+        && request.resource.data.get('acceptedBy', null) == null
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 120
         && request.resource.data.description is string
         && request.resource.data.description.size() >= 10
+        && request.resource.data.description.size() <= 10000
         && request.resource.data.budget is number
         && request.resource.data.budget > 0
         && request.resource.data.currency in ['INR', 'USD']
-        && request.resource.data.category is string
+        && request.resource.data.timeEstimateMinutes is int
+        && request.resource.data.timeEstimateMinutes > 0
+        && request.resource.data.deadline is string
+        && request.resource.data.category in [
+          'Design',
+          'Code',
+          'Writing',
+          'Marketing',
+          'Video',
+          'Data',
+          'Other'
+        ]
         && request.resource.data.postedByName is string
+        && request.resource.data.postedByName.size() <= 80
         && request.resource.data.createdAt is timestamp;
 
       allow update: if signedIn() && (
@@ -103,10 +163,23 @@ service cloud.firestore {
       allow get, list: if signedIn();
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'contentText',
+          'reviewRequest',
+          'imageUrl',
+          'authorUid',
+          'createdAt',
+          'upvotes',
+          'roastCount',
+          'helpful'
+        ])
         && request.resource.data.id == postId
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.contentText is string
         && request.resource.data.contentText.size() <= 2000
+        && (request.resource.data.contentText.size() > 0
+          || request.resource.data.get('imageUrl', null) is string)
         && request.resource.data.reviewRequest is string
         && request.resource.data.reviewRequest.size() >= 5
         && request.resource.data.reviewRequest.size() <= 240
@@ -127,7 +200,9 @@ service cloud.firestore {
             'lastRoastId'
           ])
           && request.resource.data.roastCount == resource.data.roastCount + 1
+          && resource.data.authorUid != request.auth.uid
           && request.resource.data.lastRoastId is string
+          && !exists(/databases/$(database)/documents/reviews/$(postId)/roasts/$(request.resource.data.lastRoastId))
           && existsAfter(/databases/$(database)/documents/reviews/$(postId)/roasts/$(request.resource.data.lastRoastId))
           && getAfter(/databases/$(database)/documents/reviews/$(postId)/roastAuthors/$(request.resource.data.lastRoastId)).data.uid == request.auth.uid)
         ||
@@ -144,6 +219,8 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.auth.uid == uid
           && !exists(/databases/$(database)/documents/reviews/$(postId)/upvotes/$(uid))
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt is timestamp
           && existsAfter(/databases/$(database)/documents/reviews/$(postId))
           && getAfter(/databases/$(database)/documents/reviews/$(postId)).data.upvotes
             == get(/databases/$(database)/documents/reviews/$(postId)).data.upvotes + 1;

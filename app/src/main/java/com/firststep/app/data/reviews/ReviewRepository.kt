@@ -134,6 +134,9 @@ class FirestoreReviewRepository @Inject constructor(
         firestore.runTransaction { transaction ->
             val reviewSnapshot = transaction.get(reviewReference)
             check(reviewSnapshot.exists()) { "This review post is no longer available." }
+            check(reviewSnapshot.getString("authorUid") != uid) {
+                "You can't roast your own review post."
+            }
             transaction.set(roastReference, roast)
             transaction.set(
                 authorReference,

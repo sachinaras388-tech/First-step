@@ -3,6 +3,7 @@ package com.firststep.app.ui.reviews
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.firststep.app.data.analytics.AnalyticsTracker
 import com.firststep.app.data.reviews.ReviewPost
 import com.firststep.app.data.reviews.ReviewRepository
 import com.firststep.app.data.reviews.Roast
@@ -33,7 +34,8 @@ data class ReviewUiState(
 
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
-    private val repository: ReviewRepository
+    private val repository: ReviewRepository,
+    private val analyticsTracker: AnalyticsTracker
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ReviewUiState())
     val uiState: StateFlow<ReviewUiState> = _uiState.asStateFlow()
@@ -201,6 +203,7 @@ class ReviewViewModel @Inject constructor(
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             try {
                 repository.addRoast(postId, trimmedMessage)
+                analyticsTracker.logEvent("roast_posted")
                 _uiState.update {
                     it.copy(
                         isSaving = false,

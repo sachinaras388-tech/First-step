@@ -9,5 +9,15 @@ service firebase.storage {
         && request.resource.metadata.authorUid == request.auth.uid;
       allow update, delete: if false;
     }
+
+    match /users/{uid}/avatar/{imageId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.metadata.ownerUid == request.auth.uid;
+      allow update, delete: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }
